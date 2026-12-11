@@ -1,7 +1,7 @@
 """true3d_sheet.py: a True 3D object as ONE SHEET OF PICTURES from many angles, for game engines (the standard "impostor" way:
 a flat card that always faces the camera and shows the picture taken from the nearest angle). Plain PNG + a small JSON, no custom file type.
 
-  python true3d_sheet.py make    <views dir> <out prefix> [--set pool] [--yaw 16] [--elev -15,10,35] [--tile 512]
+  python true3d_sheet.py make    <views dir> <out prefix> [--set pool] [--yaw 16] [--elev -15,10,35] [--tile 512] [--max 4096]
   python true3d_sheet.py preview <out prefix> <out.gif> [--elev 10] [--steps 96] [--blend]
   python true3d_sheet.py cost    <out prefix> [--model file.glb]
 
@@ -37,7 +37,9 @@ def make(vdir, prefix, log=print):
             d, r, u, f = cam(360.0 * k / NY, e); img, m, info = S.render(d, r, u, f, want_depth=True); ys, xs = np.where(m)
             box = [min(box[0], xs.min()), min(box[1], ys.min()), max(box[2], xs.max() + 1), max(box[3], ys.max() + 1)]; shots.append((img, m, info["zc"]))
     pad = 4; x0, y0, x1, y1 = max(0, box[0] - pad), max(0, box[1] - pad), min(res, box[2] + pad), min(res, box[3] + pad); bw, bh = x1 - x0, y1 - y0
-    TW = int(math.ceil(TH * bw / bh / 4.0) * 4); sheet = Image.new("RGBA", (TW * NY, TH * len(EL))); dsheet = Image.new("L", (TW * NY, TH * len(EL)))
+    MAXW = int(opt("--max", 4096))                                        # engines cap a texture side (s&box compiles images to at most 4096): the sheet never gets wider or taller
+    TH = min(TH, int(MAXW * bh / bw / NY) // 4 * 4, MAXW // len(EL) // 4 * 4)
+    TW = int(math.floor(TH * bw / bh / 4.0) * 4); sheet = Image.new("RGBA", (TW * NY, TH * len(EL))); dsheet = Image.new("L", (TW * NY, TH * len(EL)))
     for i, (img, m, zc) in enumerate(shots):
         a = m[y0:y1, x0:x1].astype(np.float32); rgb = img[y0:y1, x0:x1].astype(np.float32) * a[..., None]                       # premultiplied
         pm = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA").resize((TW, TH), Image.LANCZOS); p = np.array(pm).astype(np.float32); al = p[..., 3:4]
