@@ -83,3 +83,7 @@ The ray walk is not real-time. For games, use the sheet export.
 - Cloth: X. Provot, *Deformation Constraints in a Mass-Spring Model*, 1995; T. Jakobsen, *Advanced Character Physics*, 2001.
 - Motion files used in testing: ACCAD Motion Capture Lab, The Ohio State University (not included here).
 - Pictures of models are taken with Blender.
+
+## Licence
+
+MIT: free for anyone to use. See [LICENSE](LICENSE).

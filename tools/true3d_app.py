@@ -65,7 +65,7 @@ def job_skin(name, folder, label, say):
     """edited pictures -> lined up on the originals -> unedited angles toned to match -> the object. Returns (name, label actually used)."""
     from PIL import Image
     base, wk = paths(name); orig = originals(name); folder = os.path.abspath(folder)
-    if len(orig) != 16: raise Stop("This object has no pictures yet. Press 'Build from a 3D model' first.")
+    if len(orig) != 16: raise Stop("This object has no pictures yet. Use 'New from model' first.")
     label = clean(label or "skin"); n = 1
     while label == "original" or os.path.exists(os.path.join(base, label)): n += 1; label = re.sub(r"_\d+$", "", label) + "_%d" % n      # nothing is overwritten
     log = open(os.path.join(base, "APP_LOG.txt"), "a", encoding="utf-8"); stems = [o[:-4] for o in orig]; same, pairs, unknown = [], [], []
