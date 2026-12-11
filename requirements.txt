@@ -1,0 +1,4 @@
+# plus PyTorch with CUDA for your card: https://pytorch.org/get-started/locally/
+numpy
+pillow
+scipy

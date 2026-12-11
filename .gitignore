@@ -1,0 +1,8 @@
+# nothing built, downloaded or private is ever committed
+in/
+out/
+work/
+python_path.txt
+.venv/
+__pycache__/
+*.pyc
