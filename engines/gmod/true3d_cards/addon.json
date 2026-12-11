@@ -1,0 +1,6 @@
+{
+	"title": "True 3D Cards",
+	"type": "entity",
+	"tags": [ "build" ],
+	"ignore": [ "*.psd", "*.py", "*.md", "*_sheet_depth.png" ]
+}
