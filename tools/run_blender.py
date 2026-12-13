@@ -2,9 +2,16 @@
 """run_blender.py: game check, then background Blender with a script. Waits while a game runs (never closes anything).
   python run_blender.py <script.py> <script args...>
 """
-import subprocess, sys, time
+import glob, os, shutil, subprocess, sys, time
 
-BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+
+def find_blender():                                       # TRUE3D_BLENDER, else the newest Blender under Program Files, else blender on PATH
+    if os.environ.get("TRUE3D_BLENDER"): return os.environ["TRUE3D_BLENDER"]
+    found = sorted(glob.glob(os.path.join(os.environ.get("ProgramFiles", "C:/Program Files"), "Blender Foundation", "*", "blender.exe")))
+    return found[-1] if found else (shutil.which("blender") or sys.exit("Blender was not found. Install it from https://www.blender.org/download/ or set TRUE3D_BLENDER to blender.exe."))
+
+
+BLENDER = find_blender()
 GAMES = ("cs2", "mordhau", "aimbeast", "valorant", "unrealeditor")
 waited = 0
 while True:

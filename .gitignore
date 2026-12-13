@@ -6,3 +6,4 @@ python_path.txt
 .venv/
 __pycache__/
 *.pyc
+dist/

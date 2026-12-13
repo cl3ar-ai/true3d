@@ -34,7 +34,7 @@ def names(meta):
 if verb == "photos":
     src, name = os.path.abspath(A[1]), A[2]; N = opt("--pictures", "16"); base = os.path.join(APP, "out", name + "_skins"); wk = os.path.join(APP, "work", "skin_" + name); views = os.path.join(wk, "views")
     os.makedirs(base, exist_ok=True); os.makedirs(wk, exist_ok=True); log = open(os.path.join(base, "LOG.txt"), "a", encoding="utf-8")
-    run(log, "photos (Blender, hidden)", ["python", os.path.join(T, "run_blender.py"), os.path.join(T, "render_views.py"), src, views, "--only", "pool", "--pool", N] + ([] if "--spread" in A else ["--artist16"]) + (["--tex", os.path.abspath(opt("--tex"))] if opt("--tex") else []))
+    run(log, "photos (Blender, hidden)", [sys.executable, os.path.join(T, "run_blender.py"), os.path.join(T, "render_views.py"), src, views, "--only", "pool", "--pool", N] + ([] if "--spread" in A else ["--artist16"]) + (["--tex", os.path.abspath(opt("--tex"))] if opt("--tex") else []))
     meta = json.load(open(os.path.join(views, "meta.json"))); pe = os.path.join(base, "pictures_to_edit"); os.makedirs(pe, exist_ok=True)
     for old_ in os.listdir(pe): os.replace(os.path.join(pe, old_), os.path.join(wk, "old_" + old_))      # an earlier set is moved aside, not mixed in
     for i, nm in enumerate(names(meta)): shutil.copyfile(os.path.join(views, "pool", "v%04d.png" % i), os.path.join(pe, nm))

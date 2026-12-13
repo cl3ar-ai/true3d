@@ -47,7 +47,9 @@ You need Windows, an NVIDIA card, [Blender](https://www.blender.org/) (for takin
 pip install -r requirements.txt
 ```
 
-Then double-click `True3D.bat`. The window has five buttons:
+Or let the installer do it: download `True3D-Setup-0.1.1.exe` from the [releases page](https://github.com/cl3ar-ai/true3d/releases), or double-click `Setup.cmd` in this folder. It installs for you only (no administrator rights), makes its own Python environment, and asks before every download (PyTorch is about 2.5 GB). Windows will warn that the publisher is unknown, because the file is not signed.
+
+Then double-click `True3D.bat` (or the True 3D icon the installer puts on your desktop). The window has five buttons:
 
 - **New from model**: pick a `.glb`. Takes the 16 pictures and builds the object.
 - **Open**: an object you built before.
