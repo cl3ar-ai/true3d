@@ -18,6 +18,7 @@ from PIL import Image
 DEV = "cuda"; GUARD = 0.02
 WARPSAFE = 14                                       # under a bend of space the jump is capped at the 8-cell block's (the bend moves points a little)
 SKIP = int(os.environ.get("SL_SKIP", 1))            # 1: empty-space skipping in the ray walk (speed change 1, same pixels)
+DTOL = float(os.environ.get("SL_DTOL", 0.35))      # trim: a kept hit may stand at most this share of a cell in front of any picture's depth (1e9 = the old outline-only trim)
 TRIM = int(os.environ.get("SL_TRIM", 1))            # 1: a hit must also lie inside every picture's outline at PIXEL precision (the grid alone is about a pixel too fat)
 
 
@@ -97,12 +98,18 @@ class True3D:
         steps to the first solid sample that does, or leaves. A thing so thin that all of it would vanish keeps its old hit (nothing kept within 2 pixels)."""
         G = self.G; N = len(self.idx)
         if self._fg is None: self._fg = torch.stack([self.view(k)[1] > 0 for k in range(N)])
-        fg = self._fg
+        fg = self._fg; R = self.res
 
         def exact(q):
             ok = torch.ones(q.shape[0], dtype=torch.bool, device=DEV)
             for k in range(N):
-                x, y, _ = self.proj(q, k); ok &= fg[k][y, x]
+                x, y, z = self.proj(q, k); ok &= fg[k][y, x]
+                # bench round 2, p14: the point must also not be IN FRONT of what picture k saw there (nearest depth of the 4 pixels round the exact
+                # position, DTOL of a cell allowed). The grid tests cell centres against the 3x3 nearest depth, so its skin stood about a pixel proud.
+                dep = self.view(k)[1]; fx = (q @ self.r[k] + 0.5) * R - 0.5; fy = (0.5 - q @ self.u[k]) * R - 0.5
+                x0 = fx.floor().long(); y0 = fy.floor().long(); xa = x0.clamp(0, R - 1); xb = (x0 + 1).clamp(0, R - 1); ya = y0.clamp(0, R - 1); yb = (y0 + 1).clamp(0, R - 1)
+                dn = torch.stack([dep[ya, xa], dep[ya, xb], dep[yb, xa], dep[yb, xb]]); near = torch.where(dn > 0, dn, torch.full_like(dn, 1 << 30)).min(0)[0]
+                ok &= z >= near.float() - DTOL * self.vox
             return ok
         orig = hit_t.clone(); pend = (hit_t > -1).nonzero()[:, 0]
         if pend.numel() == 0: return hit_t
