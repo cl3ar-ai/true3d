@@ -115,3 +115,4 @@ MIT: free for anyone to use, change and share. The one condition is that the cop
 - Engine drafts, all **untested in the engine** (the tile-picking maths of each is checked by a small script beside it): [Godot 4](engines/godot), [Unity](engines/unity), [Unreal Engine 5](engines/unreal), next to [s&box](engines/sbox) and [Garry's Mod](engines/gmod).
 - [A one-file web viewer](viewer) for an every-side sheet (untested in a browser).
 - [Tests](tests) that run on the CPU in a few seconds: `python tests/run_without_pytest.py`.
+- **Pictures only, no 3D model (first version):** `python tools/pictures_to_set.py <folder with the 16 named pictures> <out folder>` turns 16 transparent-background pictures (the names and angles the app uses, `01_front.png` ... `16_from_below_front_right.png`) into a set the builder loads, with no model and no depth pictures. Hollows that no outline shows (between an arm and the body) come out filled, so it is rougher than a build from a model.
