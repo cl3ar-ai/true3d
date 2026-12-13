@@ -10,7 +10,7 @@ class OffTk(tk.Tk):
     def __init__(self, *a, **k):
         super().__init__(*a, **k); self.after(600, self.press); self.after(3000, self.shot)
     def geometry(self, g=None):
-        return super().geometry(g + "+9000+100" if g and "+" not in g else g)
+        return super().geometry(g + "+9000+100" if g and "+" not in g and not os.environ.get("TRUE3D_SHOT_ONSCREEN") else g)     # TRUE3D_SHOT_ONSCREEN=1: on the screen, for a true picture (the desktop does not compose off-screen windows)
     def walk(self, w=None):
         w = w or self
         for c in w.winfo_children(): yield c; yield from self.walk(c)
@@ -20,10 +20,10 @@ class OffTk(tk.Tk):
     def shot(self):
         from PIL import Image
         import ctypes.wintypes as W
-        self.update(); u, g = ctypes.windll.user32, ctypes.windll.gdi32; h = self.winfo_id(); w, hh = self.winfo_width(), self.winfo_height()
+        u, g = ctypes.windll.user32, ctypes.windll.gdi32; self.update(); h = u.GetParent(self.winfo_id()) or self.winfo_id(); r_ = W.RECT(); u.GetWindowRect(h, ctypes.byref(r_)); w, hh = r_.right - r_.left, r_.bottom - r_.top     # the whole window with its frame, as the desktop composes it
         dc = u.GetDC(h); mdc = g.CreateCompatibleDC(dc); bmp = g.CreateCompatibleBitmap(dc, w, hh); g.SelectObject(mdc, bmp)
         best = None
-        for flag in (0, 2, 1, 3):
+        for flag in (2, 3, 0, 1):                                   # 2 = PW_RENDERFULLCONTENT: what the screen compositor has, canvases included
             u.PrintWindow(h, mdc, flag); buf = ctypes.create_string_buffer(w * hh * 4)
             class BI(ctypes.Structure): _fields_ = [("s", W.DWORD), ("w", W.LONG), ("h", W.LONG), ("p", W.WORD), ("b", W.WORD), ("c", W.DWORD), ("z", W.DWORD), ("x", W.LONG), ("y", W.LONG), ("u", W.DWORD), ("i", W.DWORD)]
             bi = BI(ctypes.sizeof(BI), w, -hh, 1, 32, 0, 0, 0, 0, 0, 0); g.GetDIBits(mdc, bmp, 0, hh, buf, ctypes.byref(bi), 0)
