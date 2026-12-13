@@ -34,13 +34,16 @@ if A[0] == "judge":
     rep = open(os.path.join(RD, "REPORT.md"), "a", encoding="utf-8"); say = lambda s: (print(s, flush=True), rep.write(s + "\n"), rep.flush())
     rows = sorted(bs["models"], key=lambda r: r["score"]); q = int(opt("--quick", 6)); subset = [r["name"] for r in rows[:q]] + [r["name"] for r in rows[-2:]]
     bmean = sum(r["score"] for r in bs["models"] if r["name"] in subset) / len(subset); say("\n## judge, %s. baseline %s set %.3f; quick subset %s mean %.3f" % (time.strftime("%Y-%m-%d %H:%M"), base, bs["set_score"], subset, bmean))
-    cands = []
+    cands = []; ONLY = dict((x.split("=")[0], float(x.split("=")[1])) for x in A[A.index("--cands") + 1].split(",")) if "--cands" in A else None    # --cands p20=3.6,p19=3.5: skip the quick screen (already run) and go straight to the full test
     for p in sorted(x for x in os.listdir(RD) if x.startswith("p") and os.path.isdir(os.path.join(RD, x, "tools"))):
         pt = os.path.join(RD, p, "tools"); changed = [f for f in os.listdir(pt) if f.endswith(".py") and (not os.path.exists(os.path.join(TOOLS, f)) or not filecmp.cmp(os.path.join(pt, f), os.path.join(TOOLS, f), shallow=False))]
         if not changed: say("%s: no change" % p); continue
         if sh([PY, "-m", "compileall", "-q", pt]).returncode: say("%s: does not compile, dropped" % p); continue
-        diff = sh(["git", "diff", "--no-index", "--", "tools", os.path.relpath(pt, APP).replace("\\", "/")]).stdout.decode("utf-8", "replace").replace("b/" + os.path.relpath(pt, APP).replace("\\", "/") + "/", "b/tools/")
+        rel = os.path.relpath(pt, APP).replace(chr(92), "/"); diff = "".join(sh(["git", "diff", "--no-index", "--", "tools/" + f, rel + "/" + f]).stdout.decode("utf-8", "replace").replace("b/" + rel + "/", "b/tools/") for f in changed)   # only the changed .py files: the first round also swept in __pycache__ and no change could be applied
         open(os.path.join(RD, p, "change.diff"), "w", encoding="utf-8", newline="\n").write(diff)
+        if ONLY is not None:
+            if p in ONLY: cands.append((ONLY[p], p))
+            continue
         try: qd = bench("r%d_%s_quick" % (n, p), pt, subset); qs = scores(qd); qm = sum(r["score"] for r in qs["models"]) / len(subset)
         except Exception as e: say("%s: quick run failed: %s" % (p, str(e)[-200:])); continue
         say("%s: changed %s; quick mean %.3f (%+.3f)" % (p, ",".join(changed), qm, qm - bmean))
