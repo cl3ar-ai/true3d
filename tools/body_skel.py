@@ -14,7 +14,7 @@ def find(S):
             else: m.append([a, b])
         return [(a, b) for a, b in m if b - a >= minw]
     zc = z0
-    for z in range(z0 + int(0.15 * H), z0 + int(0.75 * H)):                 # crotch: the last height where the middle column is still empty
+    for z in range(z0 + 2, z0 + int(0.75 * H)):                             # from the floor up (was from 15 % of the height: a short-legged figure has its whole leg gap below that)                 # crotch: the last height where the middle column is still empty
         if not M[cx - 2:cx + 3, z].any(): zc = z
     za = None; rowL = np.full(G, G + 1); rowR = np.full(G, -1); hist = []
     for z in range(zc - int(0.12 * H), z0 + int(0.9 * H)):                 # armpit: the top of an unbroken stretch of arm-body gap
@@ -25,6 +25,7 @@ def find(S):
         if mid[-1] < len(r) - 1: rowL[z] = (r[mid[-1]][1] + r[mid[-1] + 1][0]) // 2
         both = mid[0] > 0 and mid[-1] < len(r) - 1; hist.append(both)
         if z > zc + int(0.05 * H) and both and np.mean(hist[-int(0.04 * H):]) > 0.8: za = z; cutR, cutL = rowR[z], rowL[z]
+        elif za is not None and np.mean(hist[-int(0.04 * H):]) < 0.3: break     # the arm gap has closed: stop, so gaps higher up (horns, ears, a big collar) are not taken for arms
     assert za is not None, "no gap between the arms and the body was found: the figure must stand with its arms apart"
     for z in range(za + 1, G): rowL[z] = G + 1; rowR[z] = -1
     rowL[za:za + int(0.10 * H)] = cutL; rowR[za:za + int(0.10 * H)] = cutR

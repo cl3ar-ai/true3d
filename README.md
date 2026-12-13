@@ -2,6 +2,8 @@
 
 **A 3D object built from pictures, not triangles.**
 
+![16 pictures in, one object out](docs/readme_banner.gif)
+
 True 3D takes 16 pictures of a figure from all round (front, back, sides, the corners, from above, from below), each with its depth, and builds one solid, painted object out of them. You can turn it, re-skin it by painting over the pictures, rig it, and export it for a game. There is no mesh to model, unwrap or texture.
 
 > Status: early. It runs on Windows with an NVIDIA card. It draws pictures and clips today; real-time drawing inside a game goes through the sheet export below.
@@ -17,11 +19,25 @@ True 3D takes 16 pictures of a figure from all round (front, back, sides, the co
 
 ## How it works
 
+![16 pictures, one solid, painted once, a sheet for games](docs/readme_pipeline.png)
+
 1. **Pictures.** 16 orthographic pictures, 1024 x 1024, flat colour (no baked light), each with a 16-bit depth picture and its camera.
 2. **Solid.** The pictures carve a 512 x 512 x 512 grid: a cell stays only if every picture agrees something is there (space carving, Kutulakos and Seitz 2000, with depth).
 3. **Draw.** One ray per screen pixel walks the grid to the first solid cell.
 4. **Paint.** That point is coloured from the first picture, in a fixed order, that sees it squarely. The colour is the picture's exact pixel, never a blend.
 5. **Move.** Parts of the solid get their own bend of space. The ray walks the bent space; the pictures stay as they are.
+
+## For games: one sheet, a flat card
+
+![one sheet, 48 angles](docs/sheet_explainer.gif)
+
+`tools/true3d_sheet.py` draws the object from 16 angles at 3 heights onto one PNG (never larger than 4096 px a side), with a matching depth sheet and a small JSON that says how the sheet is laid out. A game shows the tile nearest the camera's angle on a card that faces the camera. Drafts for [s&box](engines/sbox) and [Garry's Mod](engines/gmod) are in `engines/`; they are untested in those engines.
+
+Measured on the skeleton above: the sheet is 4032 x 1392 px, 3.3 MB on disk, 5.6 MB of video memory when block-compressed (22.5 MB if not), and takes 15 seconds to make. It is drawn with 2 triangles. Be aware that a light model can be cheaper than its sheet: this skeleton is only 5,934 triangles and 4.9 MB as a `.glb`. The sheet pays off for heavy models (one figure used in testing has 3.1 million triangles in a 102 MB file), and it steps between angles instead of turning smoothly.
+
+## The window
+
+![the app window](docs/window.png)
 
 ## Run it
 
@@ -83,6 +99,7 @@ The ray walk is not real-time. For games, use the sheet export.
 - Cloth: X. Provot, *Deformation Constraints in a Mass-Spring Model*, 1995; T. Jakobsen, *Advanced Character Physics*, 2001.
 - Motion files used in testing: ACCAD Motion Capture Lab, The Ohio State University (not included here).
 - Pictures of models are taken with Blender.
+- The skeleton in the pictures: Skeleton Warrior by Kay Lousberg (KayKit Character Pack: Skeletons), CC0.
 
 ## Licence
 
