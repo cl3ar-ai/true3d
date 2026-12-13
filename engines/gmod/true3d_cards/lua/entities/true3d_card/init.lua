@@ -1,3 +1,4 @@
+-- True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 -- true3d_card: server part. UNTESTED in the game.
 -- Send the client files, run the shared file (wiki: Scripted_Entities).
 

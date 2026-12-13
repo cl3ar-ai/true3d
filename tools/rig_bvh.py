@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """rig_bvh.py: a figure built from pictures (no mesh, no triangles), given a SKELETON and driven by a free motion-capture file (BVH).
   python rig_bvh.py <views dir> <bvh file> <out dir> [--set pool] [--step 5] [--loops 1] [--orbit 1] [--yaw0 25] [--elev 8] [--zoom 1.35] [--name rig]
 The skeleton is found from the figure's own solid (A-pose, facing front): pelvis, 2 shoulders, 2 elbows, 2 hips, 2 knees -> NINE rigid parts

@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """bvh_pose.py: the motion-file half of rig_bvh.py as a module (same maths, cut out so other rigs can use it).
 Motion(bvh, J, step).pose(k) -> {part: (turn, joint at rest, joint posed)} for the nine body parts; .speed = mean walking speed in our units per second."""
 import math, os

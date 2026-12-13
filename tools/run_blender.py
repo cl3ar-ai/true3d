@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """run_blender.py: game check, then background Blender with a script. Waits while a game runs (never closes anything).
   python run_blender.py <script.py> <script args...>
 """

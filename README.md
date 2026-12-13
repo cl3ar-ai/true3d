@@ -101,6 +101,8 @@ The ray walk is not real-time. For games, use the sheet export.
 - Pictures of models are taken with Blender.
 - The skeleton in the pictures: Skeleton Warrior by Kay Lousberg (KayKit Character Pack: Skeletons), CC0.
 
-## Licence
+## Author and licence
 
-MIT: free for anyone to use. See [LICENSE](LICENSE).
+True 3D was created by **cl3ar-ai** ([@not_contained](https://x.com/not_contained)). First published 11 December 2026 at https://github.com/cl3ar-ai/true3d.
+
+MIT: free for anyone to use, change and share. The one condition is that the copyright notice and the licence text stay in every copy and in anything built from a substantial part of it. See [LICENSE](LICENSE). If you use True 3D, a link back is appreciated; see [CITATION.cff](CITATION.cff).

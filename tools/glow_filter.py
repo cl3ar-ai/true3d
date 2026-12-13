@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """glow_filter.py: a filter on the SOURCE PICTURES . The True3D object is then built from the filtered pictures; depths are untouched.
   python glow_filter.py <views dir> [--src pool] [--dst pool_glow]
 Reading taken: the soft airbrushed glow of 2004-era PS2 cover renders / early digicam presets. Ism's own "2004" preset could not be opened from here

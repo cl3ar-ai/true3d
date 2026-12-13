@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 # skin_paint_only.py <originals folder> <aligned edited folder> <out folder> [--thr 45] [--min 40]
 # Automatic, no AI: keep only what the artist ADDED. For every edited picture, a pixel is "paint" where the edit is clearly
 # brighter or darker than the original (after the edit's overall tone shift on bare surface has been taken out).

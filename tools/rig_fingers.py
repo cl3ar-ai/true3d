@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """rig_fingers.py: a five-finger rig for a picture-built figure . The hand is too small in the body's own grid (a finger is 4 cells),
 so each hand becomes ITS OWN object: cut from the model at the wrist, photographed alone from the 16 named angles, carved at full grid (a finger ~45 cells).
   python rig_fingers.py locate <body views dir>                       -> where to cut (world numbers for render_views.py --hand)

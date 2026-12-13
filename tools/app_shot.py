@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """Check picture of the True 3D window without putting it on the screen.
   app_shot.py <out.png> [<name>_skins folder]
 The window is created far off-screen, 'Open' is pressed with the folder answered for it, and the window is read with PrintWindow (no focus, no keys)."""

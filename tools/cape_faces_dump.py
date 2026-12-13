@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """Blender side of cape_faces.py: writes the model's faces (welded corner ids, middles in world space, paint hue and saturation) to an .npz.
   blender -b --python cape_faces_dump.py -- <model.glb> <out.npz>"""
 import bpy, sys, numpy as np

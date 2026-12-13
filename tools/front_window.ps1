@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 # front_window.ps1 -Id <process id> : brings that process's main window to the front (no keystrokes) and says which window is in front. Exit 0 = it is in front.
 param([int]$Id)
 Add-Type @'

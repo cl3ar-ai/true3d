@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """json_to_lua.py: turn a True 3D sheet's JSON into a Lua table file for the Garry's Mod addon. Python 3, no dependencies.
 
   python json_to_lua.py <name>_sheet.json [addon folder]

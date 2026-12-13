@@ -1,3 +1,4 @@
+-- True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 -- True 3D cards: shared setup. UNTESTED in the game.
 -- Holds the one global table `True3D`: the sheet layouts (both realms) and the spawn commands (server).
 -- lua/autorun files run on client and server and are sent to clients by themselves

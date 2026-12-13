@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """body_skel.py: the skeleton of a standing figure, read from its own solid (A-pose, facing front). The same block as in rig_bvh.py (2026-12-09), as a function.
 find(S) -> dict: J (joints, units of the sphere diameter), masks armL armR legL legR (grid, bool), z0 zc za H cx (cells), rowL rowR (gap column per height)."""
 import numpy as np, torch

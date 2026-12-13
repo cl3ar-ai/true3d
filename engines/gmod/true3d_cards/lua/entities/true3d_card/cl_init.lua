@@ -1,3 +1,4 @@
+-- True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 -- true3d_card: client part (the drawing). UNTESTED in the game.
 -- One camera-facing quad per card, showing the atlas tile photographed from the nearest angle.
 

@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """skin_prepare.py: bring edited pictures that came back DIFFERENT (renamed, another size, an opaque background, the object slightly moved or rescaled by the
 AI that repainted them) back onto the original pictures' frame, so skin.py apply can use them.
   python skin_prepare.py <name> <folder of edited pictures> <out folder> <edited file=original stem> [...]      e.g.  "01_skullbarbute_frontview.png=01_front"

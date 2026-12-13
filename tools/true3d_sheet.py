@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """true3d_sheet.py: a True 3D object as ONE SHEET OF PICTURES from many angles, for game engines (the standard "impostor" way:
 a flat card that always faces the camera and shows the picture taken from the nearest angle). Plain PNG + a small JSON, no custom file type.
 

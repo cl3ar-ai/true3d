@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 # skin_match_grey.py <originals folder> <aligned edited folder> <out folder> "<unedited stem>=<neighbour stem>,<neighbour stem>" ...
 # For an angle the artist did not edit: learn how the edit changed the plain (unpainted) surface in the neighbouring
 # edited pictures (a straight line per colour channel, original value -> edited value, fitted only on pixels the edit

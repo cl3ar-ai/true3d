@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """true3d_core.py (paladin-views, 2026-12-07): a True3D object built ONLY from pictures with depth (no mesh), and its ray-walk renderer.
 The winged knight's i02 rule (push-2026-12-04/work/merge/i02/render.py), generalised from four axis drawings to N pictures from any direction:
   SHAPE   a cell of the grid is solid iff NO picture sees through it: in every picture the cell is at or behind that picture's depth

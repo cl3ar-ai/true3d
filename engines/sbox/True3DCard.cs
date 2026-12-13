@@ -1,3 +1,4 @@
+// True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 // True3DCard.cs : a "True 3D sheet" (true3d_sheet.py) shown as an upright camera-facing card in s&box.
 // UNTESTED DRAFT (2026-12-11): written from the engine's public C# source, never compiled or run in s&box.
 // Source read: github.com/Facepunch/sbox-public (master). File names below are relative to engine/Sandbox.Engine/.

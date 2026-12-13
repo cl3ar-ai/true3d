@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """cape_faces.py: which faces of a painted model are its CLOAK. No hand marking.
   python cape_faces.py <faces.npz from cape_faces_dump.py> <out mask.npy> [--hue 255,345] [--sat 0.10] [--edge-hue 212] [--edge-sat 0.07]
 1. cloth = faces whose paint is purple (hue range, saturation floor); only the big joined pieces of it are kept (a purple gem on the armour is not cloak).

@@ -1,3 +1,4 @@
+-- True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 -- true3d_card: shared part. UNTESTED in the game.
 -- Entity fields (wiki: Structures/ENT). Folder layout init.lua / cl_init.lua / shared.lua (wiki: Scripted_Entities).
 

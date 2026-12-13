@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use True 3D, please credit it like this."
+title: "True 3D: a 3D object built from pictures, not triangles"
+authors:
+  - alias: "cl3ar-ai"
+    name: "cl3ar-ai (@not_contained)"
+repository-code: "https://github.com/cl3ar-ai/true3d"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-11"

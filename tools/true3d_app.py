@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """true3d_app.py: THE APP WINDOW .
 One fixed recipe for everything, the one she called perfect on 2026-12-08 (tag true3d-skin-painted-once-v1):
   16 named pictures of the object (01_front ... 16_from_below_front_right)  ->  a solid carved from their depths  ->  each spot painted ONCE, from one picture.

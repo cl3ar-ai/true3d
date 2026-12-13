@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """render_views.py (paladin-views, 2026-12-07): the 3D model -> many pictures with depth. Background Blender only (start through tools/run_blender.py).
   blender -b --factory-startup --python render_views.py -- <model.glb> <ABSOLUTE out folder> [--res 1024] [--pool 256] [--spin 72] [--only pool|spin]
 Each view is ORTHOGRAPHIC, unlit (the model's own base-colour texture as emission, exact texel, 1 sample, box filter 0.01 px: no blur, no AA).

@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """animate.py: the True3D Paladin moving, with NO mesh and NO bones: the motion is a smooth bend of space that the ray walks through.
   python animate.py <views dir> <out dir> [--n 48] [--G 512] [--frames 72] [--set pool] [--elev 8] [--cycles 3]
 Motion (a simple idle of my choice, 2026-12-07): the upper body turns a few degrees left and right and breathes; the cape (everything behind the

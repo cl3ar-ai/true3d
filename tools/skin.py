@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """skin.py: the SKIN workflow : one model, photographed from all round into a folder; the pictures are edited (by hand, by an AI, by a
 filter); the SAME object is rebuilt with the edited pictures as its new skin. The shape and depth come from the model and never change.
   python tools/skin.py photos <model.glb> <name> [--tex <base colour png>] [--pictures 16]

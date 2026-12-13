@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """rig_cape.py: a figure built from pictures whose CLOAK is its own object with its own cloth rig, while the body does a motion-capture animation.
   python rig_cape.py <body views dir (photographed without the cloak)> <cloak views dir (the cloak alone, same framing)> <bvh file> <out dir>
         [--step 5] [--loops 1] [--orbit 1] [--yaw0 150] [--elev 8] [--zoom 1.2] [--only 0,20,40] [--name paladin_cape] [--rows 13] [--cols 9]

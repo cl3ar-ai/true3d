@@ -1,3 +1,4 @@
+# True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d
 """pack.py: compress the picture set ("compress those images down so that our result is ... a compression of that 3d model").
   python pack.py <views dir> <pack dir> --n 48 --mode lossless|q90|q75 [--half-depth]
 Writes the PACKED object (what would ship): colour as WebP (lossless, or lossy at the given quality with lossless alpha), depth as 16-bit PNG,
