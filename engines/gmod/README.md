@@ -36,7 +36,7 @@ The card is drawn in the opaque pass (`ENT.RenderGroup = RENDERGROUP_OPAQUE`, `E
 - Commands: `concommand.Add`, `Player:GetEyeTrace`, `SANDBOX:PlayerSpawnSENT`
 
 ## NOT verified
-1. Sheet size. A 16 x 3 sheet of 260 x 512 tiles is 4160 x 1536: not a power of two and wider than 4096. The wiki
+1. Sheet size. A 16 x 3 sheet (for example 4032 x 1392; `true3d_sheet.py` keeps it within 4096 px a side) is not a power of two. The wiki
    contradicts itself on padding to a power of two, and gives no size limit. If tiles look wrong, try `true3d_uv_realsize 1`
    or export smaller tiles (`--tile 256`).
 2. That `$alphatest` writes depth and sorts correctly in the opaque pass (standard Source behaviour, not on the wiki).

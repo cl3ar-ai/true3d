@@ -75,6 +75,7 @@ public sealed class True3DCard : Component
 			if ( FileSystem.Mounted.FileExists( LayoutJson ) )
 			{
 				var l = Json.Deserialize<Layout>( FileSystem.Mounted.ReadAllText( LayoutJson ) );
+				if ( l is null ) { Log.Warning( $"True3DCard: layout file could not be read: {LayoutJson}" ); return; }
 				Columns = l.Columns; Rows = l.Rows; YawStepDegrees = l.YawStep;
 				if ( l.Elevations is { Count: > 0 } ) ElevationDegrees = l.Elevations;
 				if ( l.Centre is { Count: 2 } ) CentreInTile = new Vector2( l.Centre[0], l.Centre[1] );
@@ -135,7 +136,8 @@ public sealed class True3DCard : Component
 		// Yaw from the front toward the object's left, 0..360; column = round( yaw / step ) mod columns.
 		float yaw = MathF.Atan2( d.y, d.x ) * 180f / MathF.PI;
 		if ( yaw < 0f ) yaw += 360f;
-		int col = (int)MathF.Round( yaw / YawStepDegrees ) % Columns;
+		float step = YawStepDegrees > 0f ? YawStepDegrees : 360f / Columns;   // a layout file without yaw_step_degrees leaves 0
+		int col = (int)MathF.Round( yaw / step ) % Columns;
 
 		// Row = the nearest elevation in the list (row 0 = first entry).
 		float elev = MathF.Atan2( d.z, flat ) * 180f / MathF.PI;

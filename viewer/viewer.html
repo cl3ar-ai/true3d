@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- True 3D  -  Copyright (c) 2026 cl3ar-ai (@not_contained)  -  MIT licence  -  https://github.com/cl3ar-ai/true3d -->
+<!-- True 3D sheet viewer - MIT licence. One file, no dependencies. Open it in a browser, pick a sheet PNG and its JSON, drag to turn. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>True 3D sheet viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #181818; color: #ddd; font: 14px/1.4 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 12px; background: #222; border-bottom: 1px solid #333; }
+  #bar label { white-space: nowrap; }
+  #wrap { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas.drag { cursor: grabbing; }
+  #msg { padding: 6px 12px; background: #1d1d1d; border-top: 1px solid #333; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+  #msg.err { color: #ff8a80; }
+  select, input[type=color] { background: #333; color: #ddd; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <label>Sheet PNG <input type="file" id="fpng" accept="image/png"></label>
+  <label>Sheet JSON <input type="file" id="fjson" accept=".json,application/json"></label>
+  <label>Sampling
+    <select id="samp"><option value="nearest">nearest</option><option value="linear">linear</option></select>
+  </label>
+  <label><input type="checkbox" id="blend"> blend the two nearest yaw tiles</label>
+  <label><input type="checkbox" id="centre"> mark the centre</label>
+  <label>Background <input type="color" id="bg" value="#181818"></label>
+</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="msg">Pick a True 3D sheet (the file ending _sheet.png) and its JSON (_sheet.json). You can also drop both files on the page.</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d"), msg = $("msg");
+let img = null, info = null;      // the sheet picture and its layout
+let yaw = 0, elev = 0;            // the camera's angles in degrees, as the sheet's JSON counts them
+let zoom = 1;
+
+function say(text, err) { msg.textContent = text; msg.className = err ? "err" : ""; }
+
+// ---- loading -------------------------------------------------------------------------------------------------------------------------
+function readJson(file) {
+  file.text().then(t => {
+    let j;
+    try { j = JSON.parse(t); } catch (e) { return say("That JSON file could not be read: " + e.message, true); }
+    const bad = checkInfo(j);
+    if (bad) return say(bad, true);
+    info = j;
+    const el = info.elevation_degrees;      // start at the row nearest to level
+    elev = el.reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a, el[0]);
+    yaw = 0;
+    ready();
+  });
+}
+
+function readPng(file) {
+  const im = new Image();
+  im.onload = () => { img = im; ready(); };
+  im.onerror = () => say("That picture could not be read.", true);
+  im.src = URL.createObjectURL(file);
+}
+
+// The fields this viewer needs, as true3d_sheet.py writes them: columns, rows, tile [w, h], elevation_degrees (one per row).
+function checkInfo(j) {
+  if (!j || typeof j !== "object") return "The JSON is not a sheet layout.";
+  if (j.format !== undefined && j.format !== "true3d-sheet") return 'The JSON says format "' + j.format + '", not "true3d-sheet".';
+  if (!Number.isInteger(j.columns) || j.columns < 1) return 'The JSON has no usable "columns".';
+  if (!Number.isInteger(j.rows) || j.rows < 1) return 'The JSON has no usable "rows".';
+  if (!Array.isArray(j.tile) || j.tile.length !== 2 || !(j.tile[0] > 0) || !(j.tile[1] > 0)) return 'The JSON has no usable "tile" size.';
+  if (!Array.isArray(j.elevation_degrees) || j.elevation_degrees.length !== j.rows) return 'The JSON needs one "elevation_degrees" value for each row.';
+  return "";
+}
+
+function ready() {
+  if (!img || !info) { say(img ? "Now pick the JSON." : info ? "Now pick the sheet PNG." : ""); draw(); return; }
+  const w = info.tile[0] * info.columns, h = info.tile[1] * info.rows;
+  if (img.naturalWidth !== w || img.naturalHeight !== h) {
+    say("The picture is " + img.naturalWidth + " x " + img.naturalHeight + " px but the JSON describes " + w + " x " + h +
+        " px (" + info.columns + " x " + info.rows + " tiles of " + info.tile[0] + " x " + info.tile[1] + "). They do not belong together.", true);
+    draw(true); return;
+  }
+  draw();
+}
+
+function takeFiles(files) {
+  // The depth sheet (_sheet_depth.png) has the same size as the colour sheet; when both arrive together only the colour one is shown.
+  const list = Array.from(files), isPng = f => /\.png$/i.test(f.name) || f.type === "image/png", isDepth = f => /_depth\.png$/i.test(f.name);
+  const hasColour = list.some(f => isPng(f) && !isDepth(f));
+  for (const f of list) {
+    if (/\.json$/i.test(f.name) || f.type === "application/json") readJson(f);
+    else if (isPng(f) && !(isDepth(f) && hasColour)) readPng(f);
+  }
+}
+$("fpng").onchange = e => takeFiles(e.target.files);
+$("fjson").onchange = e => takeFiles(e.target.files);
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => { e.preventDefault(); takeFiles(e.dataTransfer.files); });
+
+// ---- picking tiles -------------------------------------------------------------------------------------------------------------------
+// Columns: column k is the picture taken with the camera 360 * k / columns degrees round the object (column 0 = the front).
+// Rows: row r is the elevation elevation_degrees[r]. The viewer shows the row whose elevation is nearest.
+function yawStep() { return 360 / info.columns; }
+function nearestRow() {
+  const el = info.elevation_degrees; let best = 0;
+  for (let r = 1; r < el.length; r++) if (Math.abs(el[r] - elev) < Math.abs(el[best] - elev)) best = r;
+  return best;
+}
+function mod(a, n) { return ((a % n) + n) % n; }
+
+// ---- drawing -------------------------------------------------------------------------------------------------------------------------
+function fit() {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+
+function draw(quiet) {
+  fit();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = $("bg").value;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!img || !info) return;
+  const [tw, th] = info.tile, n = info.columns;
+  if (img.naturalWidth !== tw * n || img.naturalHeight !== th * info.rows) return;
+
+  const linear = $("samp").value === "linear";
+  ctx.imageSmoothingEnabled = linear;
+  ctx.imageSmoothingQuality = "high";
+
+  // The tile is scaled to fit the window. With nearest sampling and a tile smaller than the window the scale is a whole number,
+  // so every sheet pixel becomes the same size on screen.
+  let s = Math.min(cv.width / tw, cv.height / th) * 0.92 * zoom;
+  if (!linear && s >= 1) s = Math.floor(s);
+  const dw = tw * s, dh = th * s, dx = Math.round((cv.width - dw) / 2), dy = Math.round((cv.height - dh) / 2);
+
+  const row = nearestRow(), pos = mod(yaw, 360) / yawStep();
+  const tile = (c, a) => { ctx.globalAlpha = a; ctx.drawImage(img, c * tw, row * th, tw, th, dx, dy, dw, dh); };
+  let shown;
+  if ($("blend").checked) {
+    // a mix of the two nearest columns (what "preview --blend" does in true3d_sheet.py)
+    const c0 = Math.floor(pos) % n, c1 = (c0 + 1) % n, w = pos - Math.floor(pos);
+    cv.style.opacity = 1;
+    blendTiles(c0, c1, w, row, tw, th, dx, dy, dw, dh, linear);
+    shown = "columns " + c0 + " and " + c1 + " (" + Math.round((1 - w) * 100) + " % / " + Math.round(w * 100) + " %)";
+  } else {
+    const c = Math.round(pos) % n;
+    tile(c, 1);
+    shown = "column " + c;
+  }
+  ctx.globalAlpha = 1;
+
+  if ($("centre").checked && Array.isArray(info.centre_in_tile)) {
+    // centre_in_tile: where the object's centre sits in a tile, as fractions of the tile's width and height from its top left
+    const cx = dx + info.centre_in_tile[0] * dw, cy = dy + info.centre_in_tile[1] * dh;
+    ctx.strokeStyle = "#ff3"; ctx.lineWidth = Math.max(1, (window.devicePixelRatio || 1));
+    ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+  }
+  if (!quiet) {
+    say("yaw " + mod(yaw, 360).toFixed(1) + "°, elevation " + elev.toFixed(1) + "°  →  " + shown + ", row " + row +
+        " (" + info.elevation_degrees[row] + "°)   |   sheet " + n + " x " + info.rows + " tiles of " + tw + " x " + th +
+        " px, shown at " + s.toFixed(2) + "x, " + (linear ? "linear" : "nearest"));
+  }
+}
+
+// Two tiles mixed with straight weights. Canvas "source-over" with a global alpha would let the background show through
+// where both tiles are solid, so the mix is done on the pixels of a small off-screen canvas, premultiplied by alpha.
+const off = document.createElement("canvas"), octx = off.getContext("2d", { willReadFrequently: true });
+function blendTiles(c0, c1, w, row, tw, th, dx, dy, dw, dh, linear) {
+  off.width = tw * 2; off.height = th;
+  octx.clearRect(0, 0, off.width, th);
+  octx.drawImage(img, c0 * tw, row * th, tw, th, 0, 0, tw, th);
+  octx.drawImage(img, c1 * tw, row * th, tw, th, tw, 0, tw, th);
+  const a = octx.getImageData(0, 0, tw, th), b = octx.getImageData(tw, 0, tw, th), p = a.data, q = b.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const pa = p[i + 3] * (1 - w), qa = q[i + 3] * w, oa = pa + qa;
+    if (oa > 0) {
+      p[i] = (p[i] * pa + q[i] * qa) / oa;
+      p[i + 1] = (p[i + 1] * pa + q[i + 1] * qa) / oa;
+      p[i + 2] = (p[i + 2] * pa + q[i + 2] * qa) / oa;
+    }
+    p[i + 3] = oa;
+  }
+  off.width = tw;
+  octx.putImageData(a, 0, 0);
+  ctx.imageSmoothingEnabled = linear;
+  ctx.drawImage(off, 0, 0, tw, th, dx, dy, dw, dh);
+}
+
+// ---- turning -------------------------------------------------------------------------------------------------------------------------
+// Dragging turns the object as if you held it: drag right and its front goes right, which is the camera going the other way round,
+// so the yaw goes down (a higher column = the camera further round to the object's left, see yaw_note in the JSON).
+// Drag down and the top tips towards you: the camera goes up, the elevation rises. Elevation stops at the sheet's lowest and highest row.
+let last = null;
+cv.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.classList.add("drag"); });
+cv.addEventListener("pointermove", e => {
+  if (!last || !info) return;
+  const r = cv.getBoundingClientRect();
+  yaw = mod(yaw - (e.clientX - last[0]) * 360 / Math.max(200, r.width), 360);      // the window's width = one full turn
+  const el = info.elevation_degrees, lo = Math.min(...el), hi = Math.max(...el);
+  elev = Math.min(hi, Math.max(lo, elev + (e.clientY - last[1]) * 90 / Math.max(200, r.height)));
+  last = [e.clientX, e.clientY];
+  draw();
+});
+const stop = () => { last = null; cv.classList.remove("drag"); };
+cv.addEventListener("pointerup", stop);
+cv.addEventListener("pointercancel", stop);
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(8, Math.max(0.25, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); draw(); }, { passive: false });
+addEventListener("keydown", e => {
+  if (!info || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const el = info.elevation_degrees, row = nearestRow(), order = el.map((v, i) => i).sort((a, b) => el[a] - el[b]), at = order.indexOf(row);
+  if (e.key === "ArrowLeft") yaw = mod((Math.round(yaw / yawStep()) + 1) * yawStep(), 360);
+  else if (e.key === "ArrowRight") yaw = mod((Math.round(yaw / yawStep()) - 1) * yawStep(), 360);
+  else if (e.key === "ArrowUp") elev = el[order[Math.min(order.length - 1, at + 1)]];
+  else if (e.key === "ArrowDown") elev = el[order[Math.max(0, at - 1)]];
+  else return;
+  e.preventDefault(); draw();
+});
+for (const id of ["samp", "blend", "centre", "bg"]) $(id).addEventListener("input", () => draw());
+new ResizeObserver(() => draw(true)).observe($("wrap"));
+draw();
+</script>
+</body>
+</html>

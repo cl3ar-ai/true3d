@@ -108,3 +108,10 @@ The ray walk is not real-time. For games, use the sheet export.
 True 3D was created by **cl3ar-ai** ([@not_contained](https://x.com/not_contained)). First published 11 December 2026 at https://github.com/cl3ar-ai/true3d.
 
 MIT: free for anyone to use, change and share. The one condition is that the copyright notice and the licence text stay in every copy and in anything built from a substantial part of it. See [LICENSE](LICENSE). If you use True 3D, a link back is appreciated; see [CITATION.cff](CITATION.cff).
+
+## More to read and try
+
+- [How it works](docs/HOW_IT_WORKS.md), in plain words for artists, and the [questions and answers](docs/FAQ.md).
+- Engine drafts, all **untested in the engine** (the tile-picking maths of each is checked by a small script beside it): [Godot 4](engines/godot), [Unity](engines/unity), [Unreal Engine 5](engines/unreal), next to [s&box](engines/sbox) and [Garry's Mod](engines/gmod).
+- [A one-file web viewer](viewer) for an every-side sheet (untested in a browser).
+- [Tests](tests) that run on the CPU in a few seconds: `python tests/run_without_pytest.py`.
