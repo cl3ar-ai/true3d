@@ -6,7 +6,7 @@ set -e; V="$1"; cd "$(dirname "$0")/.."; mkdir -p dist; rm -f "dist/True3D-$V-wi
 git archive --format=zip --prefix="True3D-$V/" -o "dist/True3D-$V-windows.zip" HEAD
 B="dist/_sfx"; rm -rf "$B"; mkdir -p "$B"; cp "dist/True3D-$V-windows.zip" "$B/payload.zip"
 printf '@echo off\r\ntitle True 3D setup\r\nset "T=%%TEMP%%\True3DSetup-%s"\r\nif exist "%%T%%" rmdir /s /q "%%T%%"\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -LiteralPath '"'"'%%~dp0payload.zip'"'"' -DestinationPath '"'"'%%T%%'"'"' -Force"\r\ncall "%%T%%\True3D-%s\Setup.cmd"\r\n' "$V" "$V" > "$B/boot.cmd"
-W=$(cygpath -w "$PWD/$B"); OUT=$(cygpath -w "$PWD/dist/True3D-Setup-$V.exe")
+BS=$(printf "\134"); W=$(cygpath -w "$PWD/$B"); OUT=$(cygpath -w "$PWD/dist/True3D-Setup-$V.exe")
 cat > "$B/setup.sed" <<SED
 [Version]
 Class=IEXPRESS
@@ -31,11 +31,11 @@ AdminQuietInstCmd=
 UserQuietInstCmd=
 SourceFiles=SourceFiles
 [SourceFiles]
-SourceFiles0=$W\
+SourceFiles0=${W}${BS}
 [SourceFiles0]
 boot.cmd=
 payload.zip=
 SED
 unix2dos -q "$B/setup.sed" 2>/dev/null || sed -i 's/$/\r/' "$B/setup.sed"
-iexpress //N //Q "$(cygpath -w "$PWD/$B/setup.sed")"; sleep 2
+powershell -NoProfile -Command "\$p = Start-Process iexpress -ArgumentList '/N','/Q','$(cygpath -w "$PWD/$B/setup.sed")' -Wait -PassThru; exit \$p.ExitCode"
 ls -la dist/ | grep -v _sfx; sha256sum "dist/True3D-$V-windows.zip" "dist/True3D-Setup-$V.exe"
