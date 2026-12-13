@@ -7,3 +7,6 @@ python_path.txt
 __pycache__/
 *.pyc
 dist/
+bench/models.local.json
+bench/work/
+bench/results/

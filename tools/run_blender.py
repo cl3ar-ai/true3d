@@ -21,7 +21,20 @@ while True:
     if waited % 300 == 0: print("waiting: game running (%s), Blender not started (%d s)" % (", ".join(up), waited), flush=True)
     time.sleep(30); waited += 30
 print("game check: none running", flush=True)
-p = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", sys.argv[1], "--"] + sys.argv[2:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+
+def short_path(a):
+    """Blender cannot open a file whose full path is longer than Windows' old 260-character limit ("Please select a file").
+    Such a model is copied to a short temp folder first: a .glb alone, a .gltf with the files beside it (its .bin and pictures)."""
+    if not (os.path.isfile(a) and len(os.path.abspath(a)) > 240 and a.lower().endswith((".glb", ".gltf", ".fbx", ".obj"))): return a
+    import hashlib, tempfile
+    d = os.path.join(tempfile.gettempdir(), "true3d_src", hashlib.sha1(os.path.abspath(a).encode("utf-8")).hexdigest()[:12]); os.makedirs(d, exist_ok=True)
+    for f in ([os.path.basename(a)] if a.lower().endswith(".glb") else [x for x in os.listdir(os.path.dirname(os.path.abspath(a))) if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(a)), x))]):
+        shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(a)), f), os.path.join(d, f))
+    print("long path: the model was copied to", d, flush=True); return os.path.join(d, os.path.basename(a))
+
+
+p = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", sys.argv[1], "--"] + [short_path(a) for a in sys.argv[2:]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 txt = p.stdout.decode("utf-8", "replace")
 keep = [ln for ln in txt.splitlines() if not ln.startswith(("Fra:", "Saved:", " Time:")) and "Rendering" not in ln and "Synchroniz" not in ln]
 print("\n".join(keep[-60:])); sys.exit(p.returncode)
