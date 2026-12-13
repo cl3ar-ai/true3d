@@ -57,6 +57,22 @@ class True3D:
         x = ((q @ self.r[k] + 0.5) * self.res).floor().long().clamp_(0, self.res - 1); y = ((0.5 - q @ self.u[k]) * self.res).floor().long().clamp_(0, self.res - 1)
         return x, y, (q @ self.f[k] + 0.5) * 65534.0 + 1.0
 
+    def colour(self, k, q, x, y, z, T):
+        """colour of picture k at the points q (bench round 1, p10): bilinear over the 4 pixels round the exact projected position instead of the one
+        nearest pixel, but ONLY over pixels of the same surface (they have depth within T of the point) and weighted by their alpha, so background and
+        half-transparent outline fringe never bleed in and a depth edge is never blended across. No valid neighbour -> the nearest pixel, as before."""
+        c4, dep, _, _ = self.view(k); R = self.res
+        fx = (q @ self.r[k] + 0.5) * R - 0.5; fy = (0.5 - q @ self.u[k]) * R - 0.5
+        x0 = fx.floor(); y0 = fy.floor(); ax = (fx - x0).clamp(0, 1); ay = (fy - y0).clamp(0, 1); x0 = x0.long(); y0 = y0.long()
+        acc = torch.zeros((q.shape[0], 3), device=DEV); wsum = torch.zeros(q.shape[0], device=DEV)
+        for dx, dy, w in ((0, 0, (1 - ax) * (1 - ay)), (1, 0, ax * (1 - ay)), (0, 1, (1 - ax) * ay), (1, 1, ax * ay)):
+            xi = (x0 + dx).clamp(0, R - 1); yi = (y0 + dy).clamp(0, R - 1); c = c4[yi, xi].float(); dn = dep[yi, xi]
+            w = w * (c[:, 3] / 255.0) * ((dn > 0) & ((z - dn).abs() <= T)).float()
+            acc += w[:, None] * c[:, :3]; wsum += w
+        near = c4[y, x, :3]; ok = wsum > 1e-3
+        out = (acc / wsum.clamp(min=1e-3)[:, None]).round().clamp(0, 255).to(torch.uint8)
+        return torch.where(ok[:, None], out, near)
+
     def carve(self):
         G = self.G; ax = (torch.arange(G, device=DEV, dtype=torch.float32) + 0.5) / G - 0.5; S = 16
         solid = torch.ones((G, G, G), dtype=torch.bool, device=DEV)                                    # [x, y, z] world axes
@@ -203,7 +219,7 @@ class True3D:
                     T = 1.5 * self.vox + torch.clamp(spread[y, x], max=4 * self.vox)
                     see = (dd > 0) & ((z - dd).abs() <= T) & (spread[y, x] <= tmax * 2 * px)          # 3x3 depth spread over 2 pixels = the slope of the surface in that picture
                     if see.any():
-                        w = todo[see]; col[w] = c4[y[see], x[see], :3]; own[w] = k; todo = todo[~see]; used += 1
+                        w = todo[see]; col[w] = self.colour(k, P[w], x[see], y[see], z[see], T[see]); own[w] = k; todo = todo[~see]; used += 1
             order = order[:0]
         for k in order.tolist():
             if todo.numel() == 0 or cos[k] <= GUARD: break
@@ -211,7 +227,7 @@ class True3D:
             T = 1.5 * self.vox + torch.clamp(spread[y, x], max=4 * self.vox)
             see = (dd > 0) & ((z - dd).abs() <= T)
             if see.any():
-                w = todo[see]; col[w] = c4[y[see], x[see], :3]; own[w] = k; todo = todo[~see]; used += 1
+                w = todo[see]; col[w] = self.colour(k, P[w], x[see], y[see], z[see], T[see]); own[w] = k; todo = todo[~see]; used += 1
         img = torch.zeros((n, 3), dtype=torch.uint8, device=DEV); img[hi] = col; unseen = int(todo.numel())
         img = img.reshape(res, res, 3).cpu().numpy(); m = mask.reshape(res, res).cpu().numpy()
         if unseen:                                                                                     # fill: nearest painted screen pixel
