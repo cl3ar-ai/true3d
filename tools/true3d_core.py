@@ -227,6 +227,23 @@ class True3D:
                     see = (dd > 0) & ((z - dd).abs() <= T) & (spread[y, x] <= tmax * 2 * px)          # 3x3 depth spread over 2 pixels = the slope of the surface in that picture
                     if see.any():
                         w = todo[see]; col[w] = self.colour(k, P[w], x[see], y[see], z[see], T[see]); own[w] = k; todo = todo[~see]; used += 1
+            # bench round 2, p20: view-dependent blend (Debevec, Taylor & Malik 1996). The owner (and so the info / owner map) stays as chosen above, but the
+            # COLOUR of a painted hit becomes the mean of every picture that faces the camera (cosine > 0.3), sees the hit (same depth test) and does not see
+            # it at a grazing slope, weighted by cosine^6: shine and lighting follow the camera, and per-picture texture noise averages out.
+            done = (own >= 0).nonzero()[:, 0]
+            if done.numel():
+                Pd = P[done]; acc = torch.zeros((done.numel(), 3), device=DEV); ws = torch.zeros(done.numel(), device=DEV)
+                tslope = self.paint_tans[min(1, len(self.paint_tans) - 1)] * 2 * px
+                for k in range(len(self.idx)):
+                    ck = float(cos[k])
+                    if ck <= 0.3: continue
+                    c4, dep, _, spread = self.view(k); x, y, z = self.proj(Pd, k); dd = dep[y, x]; sp = spread[y, x]
+                    T = 1.5 * self.vox + torch.clamp(sp, max=4 * self.vox)
+                    w = ((dd > 0) & ((z - dd).abs() <= T) & (sp <= tslope)).nonzero()[:, 0]
+                    if w.numel():
+                        wk = ck ** 6; acc[w] += wk * self.colour(k, Pd[w], x[w], y[w], z[w], T[w]).float(); ws[w] += wk
+                okb = ws > 0
+                if okb.any(): col[done[okb]] = (acc[okb] / ws[okb, None]).round().clamp(0, 255).to(torch.uint8)
             order = order[:0]
         for k in order.tolist():
             if todo.numel() == 0 or cos[k] <= GUARD: break
