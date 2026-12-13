@@ -18,6 +18,7 @@ from PIL import Image
 DEV = "cuda"; GUARD = 0.02
 WARPSAFE = 14                                       # under a bend of space the jump is capped at the 8-cell block's (the bend moves points a little)
 SKIP = int(os.environ.get("SL_SKIP", 1))            # 1: empty-space skipping in the ray walk (speed change 1, same pixels)
+TRIM = int(os.environ.get("SL_TRIM", 1))            # 1: a hit must also lie inside every picture's outline at PIXEL precision (the grid alone is about a pixel too fat)
 
 
 class True3D:
@@ -35,6 +36,7 @@ class True3D:
             self.paint_order = first + [k for k in range(len(nm)) if k not in first]
             self.paint_tans = [float(x) for x in os.environ.get("SL_PAINT_TANS", "1.2,2.75,1e9").split(",")]
             log("paint once, order: " + " ".join(nm[k][:2] for k in self.paint_order) + "  slope passes " + str(self.paint_tans))
+        self._fg = None
         t = time.time(); self.carve(); self.t_build = time.time() - t
 
     # ---- one picture: colour [res,res,4] uint8, depth int32 (0 = empty), dmin / dspread over 3x3 foreground
@@ -72,6 +74,35 @@ class True3D:
         self.levels = []; c = solid[None, None].float()
         for sh in range(1, 7):
             c = torch.nn.functional.max_pool3d(c, 2); self.levels.append((sh, torch.nn.functional.max_pool3d(c, 3, 1, 1)[0, 0] > 0))
+
+    def _trim(self, o, f, hit_t, res):
+        """Pixel-exact outline (image-based visual hull, Matusik et al. 2000): the carved grid is fat by about one picture pixel (3x3 nearest depth) plus
+        half a cell. A hit is kept only if the POINT itself projects onto a foreground pixel of every picture; otherwise the ray walks on in quarter-cell
+        steps to the first solid sample that does, or leaves. A thing so thin that all of it would vanish keeps its old hit (nothing kept within 2 pixels)."""
+        G = self.G; N = len(self.idx)
+        if self._fg is None: self._fg = torch.stack([self.view(k)[1] > 0 for k in range(N)])
+        fg = self._fg
+
+        def exact(q):
+            ok = torch.ones(q.shape[0], dtype=torch.bool, device=DEV)
+            for k in range(N):
+                x, y, _ = self.proj(q, k); ok &= fg[k][y, x]
+            return ok
+        orig = hit_t.clone(); pend = (hit_t > -1).nonzero()[:, 0]
+        if pend.numel() == 0: return hit_t
+        pend = pend[~exact(o[pend] + hit_t[pend, None] * f)]; t0 = orig[pend]; hit_t[pend] = -1.0
+        h = 0.25 / G; K = 32; ar = torch.arange(1, K + 1, device=DEV, dtype=torch.float32) * h; base = 0
+        while pend.numel():
+            tt = t0[:, None] + base * h + ar; q = (o[pend][:, None, :] + tt[..., None] * f).reshape(-1, 3)
+            ijk = ((q + 0.5) * G).floor().long(); s = ((ijk >= 0) & (ijk < G)).all(1); ijk.clamp_(0, G - 1); s &= self.solid[ijk[:, 0], ijk[:, 1], ijk[:, 2]]
+            w = s.nonzero()[:, 0]
+            if w.numel(): s[w] = exact(q[w])
+            hh = s.reshape(-1, K) & (tt < 0.5); got = hh.any(1); first = hh.float().argmax(1)
+            if got.any(): hit_t[pend[got]] = tt[got, first[got]]
+            base += K; keep = ~got & (t0 + base * h < 0.5); pend = pend[keep]; t0 = t0[keep]
+        now = (hit_t > -1).reshape(1, 1, res, res).float(); near = (torch.nn.functional.max_pool2d(now, 5, 1, 2) > 0).reshape(-1)
+        back = (orig > -1) & (hit_t <= -1) & ~near; hit_t[back] = orig[back]
+        return hit_t
 
     def label_thin_sheet(self, zmax=0.28, ymin=-0.085, erode=2, grow=4):
         """PARTS without a mesh: part 2 = the largest THIN sheet of the solid (the cape) below zmax and behind ymin; part 1 = everything else.
@@ -159,6 +190,7 @@ class True3D:
                 ijk = ((q + 0.5) * G).floor().long(); ok = ((ijk >= 0) & (ijk < G)).all(1); ijk.clamp_(0, G - 1)
                 h = ok & self.solid[ijk[:, 0], ijk[:, 1], ijk[:, 2]]
                 if h.any(): hit_t[alive[h]] = t; alive = alive[~h]
+        if TRIM and warp is None and parts is None and zoom == 1.0 and len(self.idx) <= self.cache_n: hit_t = self._trim(o, f, hit_t, res)
         mask = hit_t > -1; hi = mask.nonzero()[:, 0]; P = o[hi] + hit_t[hi, None] * f; P = warp(P) if warp is not None else P; P = hitP[hi] if parts is not None else P; t_walk = time.time() - t0
         col = torch.zeros((hi.numel(), 3), dtype=torch.uint8, device=DEV); own = torch.full((hi.numel(),), -1, dtype=torch.long, device=DEV)
         cos = self.f @ f; order = torch.argsort(cos, descending=True); todo = torch.arange(hi.numel(), device=DEV); used = 0
